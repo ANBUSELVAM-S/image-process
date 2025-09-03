@@ -2,8 +2,6 @@ const fileInput = document.getElementById("fileInput");
 const uploadBtn = document.getElementById("uploadBtn");
 const result = document.getElementById("result");
 const labelEl = document.getElementById("label");
-const confEl = document.getElementById("confidence");
-const stepsEl = document.getElementById("steps");
 const preview = document.getElementById("preview");
 
 fileInput.addEventListener("change", () => {
@@ -21,7 +19,10 @@ fileInput.addEventListener("change", () => {
 
 uploadBtn.addEventListener("click", async () => {
   const file = fileInput.files[0];
-  if (!file) { alert("Please choose an image first."); return; }
+  if (!file) { 
+    alert("Please choose an image first."); 
+    return; 
+  }
 
   const formData = new FormData();
   formData.append("file", file);
@@ -35,19 +36,13 @@ uploadBtn.addEventListener("click", async () => {
       body: formData
     });
     if (!resp.ok) {
-      const err = await resp.json().catch(() => ({}));
-      throw new Error(err.detail || "Server error");
+      throw new Error("Server error");
     }
     const data = await resp.json();
-    labelEl.textContent = data.label;
-    confEl.textContent = (data.confidence * 100).toFixed(2) + "%";
 
-    stepsEl.innerHTML = "";
-    (data.steps || []).forEach(s => {
-      const li = document.createElement("li");
-      li.textContent = s;
-      stepsEl.appendChild(li);
-    });
+    // ✅ Only show label
+    labelEl.textContent = data.label;
+
     result.hidden = false;
   } catch (e) {
     alert("Prediction failed: " + e.message);
